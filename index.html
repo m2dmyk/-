@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>画像センター貼り付けツール</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 600px; margin: auto; background: #000000; padding: 20px; border-radius: 12px; }
+    input { margin: 10px 0; }
+    canvas { width: 100%; margin-top: 20px; background: #fff; }
+    button { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>画像をアップロードして 1920×1080 に変換</h2>
+    <p>中央寄せ・高さ合わせ・白背景(#000000)で出力します。</p>
+
+    <input type="file" id="imageInput" accept="image/*" />
+    <button id="downloadBtn">画像を保存</button>
+    <canvas id="canvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <script>
+    const input = document.getElementById("imageInput");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    input.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const targetW = 1920;
+        const targetH = 1080;
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        const scale = targetH / img.height;
+        const newW = img.width * scale;
+        const offsetX = (targetW - newW) / 2;
+
+        ctx.drawImage(img, offsetX, 0, newW, targetH);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "output_1920x1080.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
